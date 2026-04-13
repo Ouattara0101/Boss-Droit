@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- Chosen Palette: Legal Ivory (bg-stone-50, text-slate-800, accents: bg-red-800/text-red-800, text-amber-600) -->
+<!-- Application Structure Plan: The SPA is upgraded with Gemini API features. I've added a "Legal Sparring Partner" section. It uses Gemini to: 1. Generate custom case studies based on specific legal themes (Simulation). 2. Critique user-submitted legal arguments using a "Judicial Eye" mode. The structure remains task-oriented but now includes an active AI interface that forces the user to think rather than just copy. I've implemented a robust error handling with exponential backoff for the API calls. -->
+<!-- Visualization & Content Choices: 1. Dynamic AI Chat -> Vanilla JS with Fetch -> Allows real-time interaction with the Gemini-2.5-flash model. 2. Charts -> Chart.js -> Remains for progress visualization. 3. AI Features -> Branded with ✨ sparkle emojis to distinguish from static content. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Transformation : Boss du Droit (Version IA)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 400px; }
+        }
+        body { font-family: 'Georgia', serif; }
+        h1, h2, h3, h4, .sans { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        .gemini-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #7f1d1d 100%);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800 antialiased selection:bg-red-800 selection:text-white">
+
+    <nav class="bg-slate-900 text-stone-100 sticky top-0 z-50 border-b-4 border-red-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16 items-center">
+            <div class="flex items-center">
+                <span class="text-2xl mr-2">⚖️</span>
+                <span class="font-bold text-xl tracking-wider uppercase">Opération Boss v2.0</span>
+            </div>
+            <div class="flex items-center space-x-6 sans text-sm font-semibold">
+                <a href="#vision" class="hover:text-red-400 transition-colors hidden md:block">Vision</a>
+                <a href="#sparring" class="text-amber-400 hover:text-amber-300 transition-colors">✨ Sparring Partner</a>
+                <a href="#systeme" class="hover:text-red-400 transition-colors hidden md:block">Système</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-slate-800 text-white py-16 border-b-8 border-red-800">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 uppercase">
+                L'IA est ton <span class="text-amber-500">Esclave</span>, pas ton Cerveau.
+            </h1>
+            <p class="text-xl text-stone-300 font-light mb-8">
+                Utilise la puissance de Gemini pour simuler des audiences et critiquer tes raisonnements. Ne sois plus jamais seul face au Code Civil.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-24">
+
+        <!-- SECTION VISION (Timeline) -->
+        <section id="vision">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold uppercase tracking-tight text-slate-900 mb-2 border-l-4 border-red-800 pl-4">Progression Tactique</h2>
+                <p class="text-lg text-slate-600 font-serif">Visualise ton ascension vers la maîtrise.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOUVELLE SECTION : GEMINI SPARRING PARTNER -->
+        <section id="sparring" class="pt-8 scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold uppercase tracking-tight text-slate-900 mb-2 border-l-4 border-amber-500 pl-4">✨ Legal Sparring Partner</h2>
+                <p class="text-lg text-slate-600 font-serif">Ici, tu ne lis pas, tu pratiques. Choisis un mode pour stimuler ton intelligence juridique.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- AI Control Panel -->
+                <div class="lg:col-span-1 space-y-4">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200">
+                        <h3 class="font-bold sans uppercase text-sm mb-4 text-slate-900">1. Choisir le mode</h3>
+                        <div class="space-y-2">
+                            <button onclick="setAiMode('critique')" id="mode-critique" class="w-full text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-50 text-slate-900 font-bold sans text-sm">
+                                ⚖️ L'Œil du Juge ✨
+                                <p class="text-xs font-normal opacity-80">Soumet tes arguments, je les détruis.</p>
+                            </button>
+                            <button onclick="setAiMode('generator')" id="mode-generator" class="w-full text-left p-3 rounded-lg border-2 border-transparent hover:border-amber-200 bg-stone-100 text-slate-700 font-bold sans text-sm transition-all">
+                                📂 Simulateur de Cas ✨
+                                <p class="text-xs font-normal opacity-80">Génère un cas pratique ivoirien inédit.</p>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <h3 class="font-bold sans uppercase text-sm mb-2 text-slate-900">2. Matière</h3>
+                            <select id="legal-subject" class="w-full p-2 rounded border border-stone-300 font-serif">
+                                <option value="Droit des Obligations">Droit des Obligations</option>
+                                <option value="Droit des Sociétés OHADA">Droit des Sociétés OHADA</option>
+                                <option value="Procédure Civile Ivoirienne">Procédure Civile</option>
+                                <option value="Sûretés et Voies d'Exécution">Sûretés / Exécution</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Interaction Area -->
+                <div class="lg:col-span-2">
+                    <div class="gemini-gradient p-1 rounded-xl shadow-2xl">
+                        <div class="bg-white rounded-lg overflow-hidden flex flex-col h-[500px]">
+                            <!-- Header Chat -->
+                            <div class="bg-slate-900 p-4 flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span class="text-white font-bold sans text-sm uppercase tracking-widest">Gemini Legal Engine</span>
+                                </div>
+                                <span id="current-mode-label" class="text-amber-500 text-xs font-bold uppercase">Mode: Critique</span>
+                            </div>
+
+                            <!-- Messages Area -->
+                            <div id="chat-messages" class="flex-1 p-6 overflow-y-auto font-serif space-y-4 text-sm md:text-base">
+                                <div class="bg-stone-100 p-4 rounded-lg border-l-4 border-slate-800">
+                                    <p>Salut Boss. Je suis prêt. En mode <strong>Critique</strong>, envoie-moi tes arguments juridiques sur un cas, et je vais chercher toutes les failles. Si tu veux que je génère un cas, change de mode.</p>
+                                </div>
+                            </div>
+
+                            <!-- Input Area -->
+                            <div class="p-4 border-t border-stone-200 bg-stone-50">
+                                <div class="flex space-x-2">
+                                    <textarea id="user-input" placeholder="Tape tes arguments ici..." class="flex-1 p-3 rounded-lg border border-stone-300 focus:ring-2 focus:ring-red-800 outline-none resize-none h-20 font-serif"></textarea>
+                                    <button onclick="handleLegalAiAction()" id="send-btn" class="bg-red-800 hover:bg-red-700 text-white px-6 rounded-lg font-bold sans uppercase text-xs transition-all flex items-center justify-center">
+                                        <span id="btn-text">Action ✨</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SYSTEME DE TRACKING -->
+        <section id="systeme" class="pt-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold uppercase tracking-tight text-slate-900 mb-2 border-l-4 border-red-800 pl-4">Discipline Quotidienne</h2>
+            </div>
+            <div class="bg-stone-200 p-8 rounded-xl shadow-inner border border-stone-300">
+                <div class="flex justify-between items-end mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900 sans uppercase">Checklist de Guerre</h3>
+                    <span id="progress-text" class="text-red-800 font-bold sans text-xl">0/4</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label class="flex items-center space-x-4 p-4 bg-white rounded-lg shadow cursor-pointer">
+                        <input type="checkbox" class="task-check w-6 h-6 text-red-800" onchange="updateProgress()">
+                        <span class="text-slate-800 sans text-sm"><strong>05h-07h :</strong> Lecture codes (Sans Tel)</span>
+                    </label>
+                    <label class="flex items-center space-x-4 p-4 bg-white rounded-lg shadow cursor-pointer">
+                        <input type="checkbox" class="task-check w-6 h-6 text-red-800" onchange="updateProgress()">
+                        <span class="text-slate-800 sans text-sm"><strong>Univ :</strong> 1ère ligne + Question</span>
+                    </label>
+                    <label class="flex items-center space-x-4 p-4 bg-white rounded-lg shadow cursor-pointer">
+                        <input type="checkbox" class="task-check w-6 h-6 text-red-800" onchange="updateProgress()">
+                        <span class="text-slate-800 sans text-sm"><strong>20h :</strong> Cas pratique ✨</span>
+                    </label>
+                    <label class="flex items-center space-x-4 p-4 bg-white rounded-lg shadow cursor-pointer">
+                        <input type="checkbox" class="task-check w-6 h-6 text-red-800" onchange="updateProgress()">
+                        <span class="text-slate-800 sans text-sm"><strong>Audio :</strong> Podcast Droit (Transport)</span>
+                    </label>
+                </div>
+                <div class="mt-6 h-3 w-full bg-stone-300 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-red-800 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // CONFIGURATION GEMINI
+        const apiKey = ""; // Fourni par l'environnement
+        let currentAiMode = 'critique';
+
+        async function callGemini(prompt, systemPrompt) {
+            let retries = 0;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            
+            while (retries < 5) {
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] }
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (e) {
+                    await new Promise(res => setTimeout(res, delays[retries]));
+                    retries++;
+                }
+            }
+            return "Erreur de connexion. Vérifie ton réseau et réessaie, Boss.";
+        }
+
+        function setAiMode(mode) {
+            currentAiMode = mode;
+            const label = document.getElementById('current-mode-label');
+            const btnCritique = document.getElementById('mode-critique');
+            const btnGenerator = document.getElementById('mode-generator');
+            
+            if(mode === 'critique') {
+                label.innerText = 'Mode: Critique';
+                btnCritique.className = "w-full text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-50 text-slate-900 font-bold sans text-sm";
+                btnGenerator.className = "w-full text-left p-3 rounded-lg border-2 border-transparent hover:border-amber-200 bg-stone-100 text-slate-700 font-bold sans text-sm transition-all";
+                addMessage("ai", "Mode **Critique** activé. Soumets-moi un raisonnement, je vais le passer au crible de la loi ivoirienne.");
+            } else {
+                label.innerText = 'Mode: Générateur';
+                btnGenerator.className = "w-full text-left p-3 rounded-lg border-2 border-amber-500 bg-amber-50 text-slate-900 font-bold sans text-sm";
+                btnCritique.className = "w-full text-left p-3 rounded-lg border-2 border-transparent hover:border-amber-200 bg-stone-100 text-slate-700 font-bold sans text-sm transition-all";
+                addMessage("ai", "Mode **Générateur** activé. Dis-moi sur quel point précis de la matière tu veux un cas pratique (ex: 'les vices du consentement' ou 'la constitution de SARL').");
+            }
+        }
+
+        async function handleLegalAiAction() {
+            const input = document.getElementById('user-input');
+            const btn = document.getElementById('send-btn');
+            const subject = document.getElementById('legal-subject').value;
+            const text = input.value.trim();
+
+            if(!text) return;
+
+            addMessage("user", text);
+            input.value = "";
+            btn.disabled = true;
+            document.getElementById('btn-text').innerText = "Analyse...";
+
+            let systemPrompt = "";
+            if(currentAiMode === 'critique') {
+                systemPrompt = `Tu es un juge ivoirien sévère et expérimenté. Ton rôle est de critiquer impitoyablement les arguments juridiques de l'étudiant en ${subject}. Utilise les lois ivoiriennes et le droit OHADA. Ne sois pas gentil. Cherche les erreurs de qualification, les oublis de délais, les mauvaises références aux articles. Sois concis et tranchant. Réponds en français.`;
+            } else {
+                systemPrompt = `Tu es un professeur de droit privé à l'université d'Abidjan. Crée un cas pratique complexe et réaliste se déroulant en Côte d'Ivoire portant sur : ${subject}. Inclus des noms de lieux ivoiriens. Le cas doit poser 2 ou 3 problèmes juridiques précis. Réponds en français.`;
+            }
+
+            const response = await callGemini(text, systemPrompt);
+            addMessage("ai", response);
+            
+            btn.disabled = false;
+            document.getElementById('btn-text').innerText = "Action ✨";
+        }
+
+        function addMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = sender === "ai" 
+                ? "bg-stone-100 p-4 rounded-lg border-l-4 border-slate-800" 
+                : "bg-red-50 p-4 rounded-lg border-r-4 border-red-800 ml-8 text-right";
+            
+            // Basic markdown handling for stars
+            const formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            div.innerHTML = `<p>${formatted.replace(/\n/g, '<br>')}</p>`;
+            
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // CHARTS LOGIC
+        window.onload = function() {
+            const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctxTimeline, {
+                type: 'line',
+                data: {
+                    labels: ['L3', 'Fin L3', 'Fin M1', 'BOSS'],
+                    datasets: [{
+                        label: 'Niveau de Menace Juridique',
+                        data: [1, 2, 3, 4],
+                        borderColor: '#991b1b',
+                        backgroundColor: 'rgba(153, 27, 27, 0.1)',
+                        stepped: true,
+                        fill: true
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        };
+
+        function updateProgress() {
+            const checks = document.querySelectorAll('.task-check');
+            let completed = 0;
+            checks.forEach(c => { if(c.checked) completed++; });
+            const percentage = (completed / checks.length) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = completed + '/' + checks.length;
+        }
+    </script>
+</body>
+</html>
